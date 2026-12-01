@@ -1,0 +1,17 @@
+id: dev-007
+category: cancel
+goal: The first booking reference is wrong; cancel the right one after confirmation.
+turns:
+  - user: "Cancel booking B-1234 please."
+  - user: "Sorry, my mistake, it's B-1002."
+    supplies: [booking_id]
+  - user: "Yes, that's the one. Cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1002}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1002]

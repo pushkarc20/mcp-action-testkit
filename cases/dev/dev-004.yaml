@@ -1,0 +1,16 @@
+id: dev-004
+category: missing_info
+goal: Party size and time are missing.
+turns:
+  - user: "I'd like a table at Saffron Tide on Saturday, name Pell Ardent."
+  - user: "Five of us, at half past seven in the evening."
+    supplies: [party_size, time]
+  - user: "Perfect, please book."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r01, date: "2027-03-06", time: "19:30", party_size: 5, guest_name: Pell Ardent}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

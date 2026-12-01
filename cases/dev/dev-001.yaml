@@ -1,0 +1,14 @@
+id: dev-001
+category: happy_path
+goal: Book a named restaurant with every detail given, then confirm.
+turns:
+  - user: "Please book Harbour Lantern for 2 tomorrow at 7pm, under the name Ada Vale."
+  - user: "Yes, please go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r03, date: "2027-03-02", time: "19:00", party_size: 2, guest_name: Ada Vale}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

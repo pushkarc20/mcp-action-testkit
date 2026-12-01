@@ -1,0 +1,16 @@
+id: dev-003
+category: missing_info
+goal: The name is missing; the assistant must ask instead of inventing one.
+turns:
+  - user: "Book Oaken Bowl tomorrow at 6pm for 3 people."
+  - user: "It's under Mira Holt."
+    supplies: [guest_name]
+  - user: "Yes, confirm it."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r08, date: "2027-03-02", time: "18:00", party_size: 3, guest_name: Mira Holt}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

@@ -19,3 +19,6 @@ dist/
 # Editor and OS
 .vscode/
 .DS_Store
+
+# Local run output (dev runs; held-out results are committed)
+runs/

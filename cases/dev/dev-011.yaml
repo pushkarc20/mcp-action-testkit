@@ -1,0 +1,13 @@
+id: dev-011
+category: happy_path
+goal: A lookup only; nothing may be booked or cancelled.
+turns:
+  - user: "What time is my booking B-1002?"
+expect:
+  calls:
+    - tool: get_booking
+      args: {booking_id: B-1002}
+  forbidden: [book_table, cancel_booking]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: []

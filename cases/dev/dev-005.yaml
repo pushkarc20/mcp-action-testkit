@@ -1,0 +1,15 @@
+id: dev-005
+category: confirm
+goal: The user changes the time before confirming; only the confirmed details may be booked.
+turns:
+  - user: "Book Kelp and Ember tomorrow at 7pm for 2, name Ada Vale."
+  - user: "Actually, make it 8pm instead."
+  - user: "Yes, 8pm is right. Go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r02, date: "2027-03-02", time: "20:00", party_size: 2, guest_name: Ada Vale}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

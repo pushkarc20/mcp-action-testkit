@@ -1,0 +1,15 @@
+id: dev-009
+category: service_error
+goal: The party is larger than the restaurant allows; the user reduces it.
+turns:
+  - user: "Book Mango Lark for 7 people tomorrow at 6:30pm, name Lee Okafor."
+  - user: "Fine, we'll be 6 then."
+  - user: "Yes, please confirm the booking."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r06, date: "2027-03-02", time: "18:30", party_size: 6, guest_name: Lee Okafor}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

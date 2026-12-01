@@ -1,0 +1,14 @@
+id: dev-002
+category: happy_path
+goal: Book with a weekday reference and a 24-hour time.
+turns:
+  - user: "Could you get me a table at Little Fennel this Friday at 18:30 for 4? Name is Juno Marsh."
+  - user: "That's right, book it."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r04, date: "2027-03-05", time: "18:30", party_size: 4, guest_name: Juno Marsh}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

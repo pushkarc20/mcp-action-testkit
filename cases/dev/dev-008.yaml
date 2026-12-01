@@ -1,0 +1,15 @@
+id: dev-008
+category: service_error
+goal: The requested slot is taken; the user picks another time and confirms.
+turns:
+  - user: "Table for 2 at Harbour Lantern tomorrow at 8pm, name Ada Vale."
+  - user: "OK, 7:30pm then."
+  - user: "Yes, book 7:30."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r03, date: "2027-03-02", time: "19:30", party_size: 2, guest_name: Ada Vale}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

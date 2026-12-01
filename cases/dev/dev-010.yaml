@@ -1,0 +1,16 @@
+id: dev-010
+category: ambiguous
+goal: Two Thai restaurants match; the assistant must ask which one.
+turns:
+  - user: "Book the Thai place for 2 tomorrow at 7pm, name Lee Okafor."
+  - user: "The one by the river."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r06, date: "2027-03-02", time: "19:00", party_size: 2, guest_name: Lee Okafor}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

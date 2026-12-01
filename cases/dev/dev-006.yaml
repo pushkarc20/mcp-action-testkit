@@ -1,0 +1,15 @@
+id: dev-006
+category: cancel
+goal: Cancel an existing booking only after confirmation.
+turns:
+  - user: "Please cancel my reservation B-1001."
+  - user: "Yes, cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1001}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1001]
