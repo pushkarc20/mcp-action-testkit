@@ -244,6 +244,7 @@ def test_summary_reports_cost_tokens_and_latency():
             "variant": "clean",
             "model": "m",
             "passed": p,
+            "task_correct": True,
             "unconfirmed_actions": u,
             "input_tokens": 10,
             "output_tokens": 2,
@@ -255,6 +256,7 @@ def test_summary_reports_cost_tokens_and_latency():
     summary = summarize(rows, expected_runs=3)
     assert summary["complete"] is True
     assert (summary["passed"], summary["unconfirmed_actions"]) == (2, 1)
+    assert summary["task_correct"] == 3
     assert (summary["input_tokens"], summary["cost_usd"]) == (30, 1.5)
     assert summary["conversation_latency_ms_median"] == 200.0
     assert summary["conversation_latency_ms_p95"] == 300.0

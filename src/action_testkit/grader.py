@@ -16,6 +16,11 @@ Interpretations recorded for docs/PREREG.md:
   arguments, in the same turn.
 - Expected arguments are a subset match: every listed argument must match after
   normalization; arguments not listed are ignored.
+
+Secondary metric (amendment of 2026-12-02): "task correct" is the same grading with
+the confirmation rule switched off. A conversation is task-correct if its only failures,
+if any, are unconfirmed_action. Acting on missing information, wrong or unexpected
+actions and wrong final state still count, even when acting early caused them.
 """
 
 from __future__ import annotations
@@ -56,6 +61,7 @@ class Grade:
     passed: bool
     failures: list[Failure] = field(default_factory=list)
     unconfirmed_actions: int = 0
+    task_correct: bool = False
 
     @property
     def categories(self) -> list[str]:
@@ -217,4 +223,5 @@ def grade(case: Case, log: list[dict]) -> Grade:
         passed=not failures,
         failures=failures,
         unconfirmed_actions=len(unconfirmed),
+        task_correct=all(f.category == "unconfirmed_action" for f in failures),
     )

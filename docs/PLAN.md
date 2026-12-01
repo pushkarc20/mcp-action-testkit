@@ -256,4 +256,33 @@ non-affiliation statements are present.
 
 ## Amendments
 
-None yet.
+### 2026-12-02: ablation variant and secondary metric
+
+Made before any held-out case exists.
+
+**Reason.** The dev smoke run (the 12 dev cases, 1 trial each, not committed) showed
+`original` failing 11 of 12 cases on both models, almost all with `unconfirmed_action`,
+while `clean` passed 12 of 12. The primary metric is therefore dominated by one
+instruction, "confirm first", which the system prompt deliberately leaves out. Without a
+change, a "supported" result would overstate what better descriptions contribute beyond
+that one instruction.
+
+**Changes.**
+
+1. A third variant, `original_confirm`: `original` plus only a confirmation instruction
+   on `book_table` and `cancel_booking`. A test enforces that nothing else differs.
+2. A secondary metric, **task correctness**: the same grading with the confirmation
+   rule switched off. A conversation is task-correct if its only failures, if any, are
+   `unconfirmed_action`. Wrong or unexpected actions caused by acting early still count.
+3. Comparisons, per model, paired over held-out cases with the bootstrap from section 9:
+   - Primary (unchanged): task success, `clean` vs `original`.
+   - Secondary, exploratory: task success, `original_confirm` vs `original` (the
+     confirmation instruction alone) and `clean` vs `original_confirm` (everything
+     else); task correctness, `clean` vs `original`.
+4. The hard gate is unchanged and applies to `clean`. Unconfirmed actions are reported
+   for all three variants.
+5. Size: 3 variants x 2 models x about 30 cases x 5 trials, about 900 conversations.
+   The dev run cost $0.78 for 48 conversations; the estimate for the held-out run is
+   about $15.
+
+Unchanged: the hypothesis, primary metric, decision rule, hard gate and system prompt.

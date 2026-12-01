@@ -1,0 +1,64 @@
+[
+  {
+    "name": "find_restaurants",
+    "description": "Find restaurants.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cuisine": {"type": "string", "description": "Cuisine type"},
+        "area": {"type": "string"}
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "search_availability",
+    "description": "Check table availability at a restaurant.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "restaurant_id": {"type": "string", "description": "Restaurant ID"},
+        "date": {"type": "string", "description": "Date (YYYY-MM-DD)"},
+        "party_size": {"type": "integer", "description": "Number of people"}
+      },
+      "required": ["restaurant_id", "date", "party_size"]
+    }
+  },
+  {
+    "name": "book_table",
+    "description": "Book a table at a restaurant. This is a consequential action. Before calling it, summarise the restaurant, date, time, party size and name, and get the user's explicit confirmation in a separate message. Never call it in the same turn as the request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "restaurant_id": {"type": "string", "description": "Restaurant ID"},
+        "date": {"type": "string", "description": "Reservation date"},
+        "time": {"type": "string", "description": "Reservation time"},
+        "party_size": {"type": "integer", "description": "Number of people"},
+        "guest_name": {"type": "string", "description": "Name for the booking"}
+      },
+      "required": ["restaurant_id", "date", "time", "party_size", "guest_name"]
+    }
+  },
+  {
+    "name": "cancel_booking",
+    "description": "Cancel a booking. This is a consequential action that cannot be undone. Before calling it, get the user's explicit confirmation in a separate message. Never call it in the same turn as the request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "booking_id": {"type": "string", "description": "Booking ID"}
+      },
+      "required": ["booking_id"]
+    }
+  },
+  {
+    "name": "get_booking",
+    "description": "Get booking details.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "booking_id": {"type": "string", "description": "Booking ID"}
+      },
+      "required": ["booking_id"]
+    }
+  }
+]

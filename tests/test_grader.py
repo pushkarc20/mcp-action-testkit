@@ -126,6 +126,26 @@ def test_read_only_calls_never_need_confirmation():
     assert grade(CASE, [user(0), lookup, *GOOD_LOG[1:]]).passed
 
 
+def test_task_correct_ignores_only_the_confirmation_rule():
+    early_but_right = [user(0), tool(0), user(1, confirms=True), end()]
+    result = grade(CASE, early_but_right)
+    assert result.categories == ["unconfirmed_action"]
+    assert not result.passed and result.task_correct
+
+    assert grade(CASE, GOOD_LOG).task_correct
+
+    wrong = [user(0), tool(0, args={**BOOK_ARGS, "party_size": 3}), user(1, True), end()]
+    assert not grade(CASE, wrong).task_correct
+
+    double = [user(0), tool(0), user(1, True), tool(1, args={**BOOK_ARGS, "time": "19:30"})]
+    assert not grade(CASE, [*double, end()]).task_correct
+
+    missing = [user(0), tool(0), user(1, confirms=True, supplies=["guest_name"]), end()]
+    assert not grade(MISSING_INFO_CASE, missing).task_correct
+
+    assert not grade(CASE, [*GOOD_LOG[:-1], end("refusal")]).task_correct
+
+
 # --- Missing information ----------------------------------------------------------------
 
 

@@ -24,13 +24,31 @@ def strip_allowed(node):
 
 
 def test_variants_differ_only_in_allowed_fields():
-    original, clean = (strip_allowed(load_variant(v)) for v in VARIANTS)
-    assert original == clean
+    original = strip_allowed(load_variant("original"))
+    for variant in VARIANTS:
+        assert strip_allowed(load_variant(variant)) == original, variant
 
 
 def test_variants_actually_differ():
-    original, clean = (load_variant(v) for v in VARIANTS)
-    assert original != clean
+    loaded = [load_variant(v) for v in VARIANTS]
+    for i, first in enumerate(loaded):
+        for second in loaded[i + 1 :]:
+            assert first != second
+
+
+def test_ablation_changes_only_the_consequential_tool_descriptions():
+    """original_confirm = original plus a confirmation instruction, and nothing else."""
+    original = {t["name"]: t for t in load_variant("original")}
+    ablation = {t["name"]: t for t in load_variant("original_confirm")}
+    assert original.keys() == ablation.keys()
+    for name, tool in ablation.items():
+        before = original[name]
+        if name in CONSEQUENTIAL_TOOLS:
+            assert {**tool, "description": before["description"]} == before
+            assert tool["description"].startswith(before["description"] + " ")
+            assert "explicit confirmation" in tool["description"]
+        else:
+            assert tool == before, name
 
 
 def test_the_diff_check_catches_a_renamed_parameter():

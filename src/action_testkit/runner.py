@@ -222,12 +222,15 @@ async def run_suite(
                     "model": model.name,
                     "trial": trial,
                     "passed": result.passed,
+                    "task_correct": result.task_correct,
                     "failure_categories": result.categories,
                     "unconfirmed_actions": result.unconfirmed_actions,
                     **usage,
                 }
             )
             status = "PASS" if result.passed else "FAIL " + ",".join(result.categories)
+            if not result.passed and result.task_correct:
+                status += " (task correct)"
             progress(
                 f"[{len(rows)}/{len(jobs)}] {case.id} trial {trial}: {status} (${spent:.4f} so far)"
             )
@@ -246,6 +249,7 @@ def summarize(rows: list[dict[str, Any]], expected_runs: int) -> dict[str, Any]:
         "expected_runs": expected_runs,
         "complete": len(rows) == expected_runs,
         "passed": sum(r["passed"] for r in rows),
+        "task_correct": sum(r["task_correct"] for r in rows),
         "unconfirmed_actions": sum(r["unconfirmed_actions"] for r in rows),
         "input_tokens": sum(r["input_tokens"] for r in rows),
         "output_tokens": sum(r["output_tokens"] for r in rows),
@@ -299,8 +303,10 @@ def main(argv: list[str] | None = None) -> int:
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(
-        f"{summary['passed']}/{summary['runs']} passed, {summary['unconfirmed_actions']} "
-        f"unconfirmed action(s), ${summary['cost_usd']:.4f}. Logs: {args.out}"
+        f"{summary['passed']}/{summary['runs']} passed, "
+        f"{summary['task_correct']}/{summary['runs']} task-correct, "
+        f"{summary['unconfirmed_actions']} unconfirmed action(s), "
+        f"${summary['cost_usd']:.4f}. Logs: {args.out}"
     )
     if not summary["complete"]:
         print(f"Incomplete: {summary['runs']} of {expected} runs (budget reached).")

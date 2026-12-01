@@ -19,7 +19,10 @@ from mcp.shared.exceptions import MCPError
 from action_testkit import __version__
 from action_testkit.service.store import ServiceError, Store
 
-VARIANTS = ("original", "clean")
+# original: a realistic first version. clean: rewritten to pass the linter.
+# original_confirm: original plus only the confirmation instruction on the two
+# consequential tools (ablation added 2026-12-02; see docs/PLAN.md Amendments).
+VARIANTS = ("original", "original_confirm", "clean")
 
 
 def load_variant(variant: str) -> list[dict[str, Any]]:

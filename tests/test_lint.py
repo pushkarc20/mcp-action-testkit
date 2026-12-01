@@ -137,6 +137,19 @@ def test_original_variant_findings_are_recorded():
         }
 
 
+def test_ablation_fixes_exactly_the_confirmation_findings():
+    def keys(variant):
+        return {(f.rule, f.tool) for f in lint(load_variant(variant), SERVICE_FREE_TEXT)}
+
+    fixed = keys("original") - keys("original_confirm")
+    assert fixed == {
+        ("L001", "cancel_booking"),
+        ("L007", "book_table"),
+        ("L007", "cancel_booking"),
+    }
+    assert keys("original_confirm") <= keys("original")
+
+
 @pytest.mark.parametrize(
     "bad_input",
     [
