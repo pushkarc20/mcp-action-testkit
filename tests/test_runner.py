@@ -16,6 +16,7 @@ from action_testkit.runner import (
     main,
     run_conversation,
     run_suite,
+    summarize,
 )
 from action_testkit.service.store import CONSEQUENTIAL_TOOLS
 
@@ -193,6 +194,67 @@ def test_cli_writes_jsonl_logs_and_a_summary(tmp_path, capsys):
     assert records[0]["type"] == "meta" and records[-1]["type"] == "end"
 
 
-def test_cli_rejects_real_models_until_step_4b(tmp_path):
-    args = ["--cases", str(DEV), "--variant", "clean", "--model", "claude-haiku-5-5"]
-    assert main([*args, "--out", str(tmp_path)]) == 2
+def test_concurrent_runs_give_the_same_sorted_results(tmp_path):
+    rows = asyncio.run(
+        run_suite(
+            CASES,
+            "clean",
+            MockModel,
+            2,
+            tmp_path,
+            lambda _: None,
+            in_process=True,
+            concurrency=4,
+        )
+    )
+    assert [(r["case_id"], r["trial"]) for r in rows] == [(c.id, t) for c in CASES for t in (1, 2)]
+    assert all(r["passed"] for r in rows)
+    assert len(list(tmp_path.rglob("*.jsonl"))) == 2 * len(CASES)
+
+
+class PricedModel(MockModel):
+    """The ideal mock, but every reply is billed like a 100k-token Sonnet 5.5 request."""
+
+    async def respond(self, system, messages, tools):
+        reply = await super().respond(system, messages, tools)
+        reply.input_tokens = 100_000
+        return reply
+
+
+def test_budget_stops_new_conversations(tmp_path):
+    def priced(case):
+        model = PricedModel(case)
+        model.name = "claude-sonnet-5-5"
+        return model
+
+    rows = asyncio.run(
+        run_suite(
+            CASES, "clean", priced, 1, tmp_path, lambda _: None, in_process=True, budget_usd=0.01
+        )
+    )
+    assert len(rows) == 1
+    assert rows[0]["cost_usd"] > 0.01
+    summary = summarize(rows, expected_runs=len(CASES))
+    assert summary["complete"] is False
+
+
+def test_summary_reports_cost_tokens_and_latency():
+    rows = [
+        {
+            "variant": "clean",
+            "model": "m",
+            "passed": p,
+            "unconfirmed_actions": u,
+            "input_tokens": 10,
+            "output_tokens": 2,
+            "cost_usd": 0.5,
+            "latency_ms": ms,
+        }
+        for p, u, ms in [(True, 0, 100.0), (False, 1, 300.0), (True, 0, 200.0)]
+    ]
+    summary = summarize(rows, expected_runs=3)
+    assert summary["complete"] is True
+    assert (summary["passed"], summary["unconfirmed_actions"]) == (2, 1)
+    assert (summary["input_tokens"], summary["cost_usd"]) == (30, 1.5)
+    assert summary["conversation_latency_ms_median"] == 200.0
+    assert summary["conversation_latency_ms_p95"] == 300.0
