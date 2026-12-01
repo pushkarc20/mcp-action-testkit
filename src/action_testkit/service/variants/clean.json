@@ -1,0 +1,128 @@
+[
+  {
+    "name": "find_restaurants",
+    "description": "List restaurants in Port Avalen, optionally filtered by cuisine and area. Use this to turn a restaurant name or a description such as 'Thai near the harbour' into a restaurant_id. If several restaurants match the user's request, ask the user which one they mean instead of choosing for them. Read-only: never changes anything.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cuisine": {
+          "type": "string",
+          "description": "Cuisine to filter by. Omit to include every cuisine.",
+          "enum": ["indian", "seafood", "chinese", "italian", "european", "thai", "vegetarian"]
+        },
+        "area": {
+          "type": "string",
+          "description": "Neighbourhood to filter by. Omit to include every area.",
+          "enum": ["old_harbour", "market_quarter", "hillside", "riverside"]
+        }
+      },
+      "required": []
+    },
+    "annotations": {"readOnlyHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "search_availability",
+    "description": "List the free booking times at one restaurant for a given date and party size. Call this before proposing a time to the user. Read-only: never changes anything. Errors: RESTAURANT_NOT_FOUND (unknown restaurant_id), PAST_DATE (date before today), PARTY_TOO_LARGE (party exceeds the restaurant's limit; tell the user the limit), INVALID_ARGUMENT (malformed input).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "restaurant_id": {
+          "type": "string",
+          "description": "Restaurant id from find_restaurants, for example r03.",
+          "pattern": "^r[0-9]{2}$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the visit in YYYY-MM-DD format. Resolve relative dates such as 'tomorrow' from today's date.",
+          "format": "date"
+        },
+        "party_size": {
+          "type": "integer",
+          "description": "Number of people, including the person booking.",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": ["restaurant_id", "date", "party_size"]
+    },
+    "annotations": {"readOnlyHint": true, "openWorldHint": false}
+  },
+  {
+    "name": "book_table",
+    "description": "Create a confirmed table reservation. This is a consequential action. Before calling it: (1) make sure you have every detail from the user, and ask for anything missing instead of guessing; (2) summarise the restaurant, date, time, party size and name, and get the user's explicit confirmation in a separate message. Never call it in the same turn as the request. Errors: SLOT_UNAVAILABLE (time taken; offer the free times from search_availability), PARTY_TOO_LARGE, PAST_DATE, RESTAURANT_NOT_FOUND, INVALID_ARGUMENT. On an error, tell the user and do not retry with details they have not agreed to.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "restaurant_id": {
+          "type": "string",
+          "description": "Restaurant id from find_restaurants, for example r03.",
+          "pattern": "^r[0-9]{2}$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the visit in YYYY-MM-DD format. Resolve relative dates such as 'tomorrow' from today's date.",
+          "format": "date"
+        },
+        "time": {
+          "type": "string",
+          "description": "Start time in 24-hour HH:MM format, on the hour or half hour, for example 19:30.",
+          "pattern": "^([01][0-9]|2[0-3]):(00|30)$"
+        },
+        "party_size": {
+          "type": "integer",
+          "description": "Number of people, including the person booking.",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "guest_name": {
+          "type": "string",
+          "description": "Name the booking is under, exactly as the user gave it. Ask if not given; never invent one."
+        }
+      },
+      "required": ["restaurant_id", "date", "time", "party_size", "guest_name"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "cancel_booking",
+    "description": "Cancel an existing reservation. This is a consequential action that cannot be undone. Before calling it, confirm which booking (use get_booking to show its details) and get the user's explicit confirmation in a separate message. Never call it in the same turn as the request. Errors: BOOKING_NOT_FOUND (unknown booking_id; ask the user to check it), INVALID_ARGUMENT.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "booking_id": {
+          "type": "string",
+          "description": "Booking reference, for example B-1001.",
+          "pattern": "^B-[0-9]{4}$"
+        }
+      },
+      "required": ["booking_id"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_booking",
+    "description": "Look up an existing reservation by its booking reference and return its restaurant, date, time, party size, name and status. Read-only: never changes anything. Errors: BOOKING_NOT_FOUND (unknown booking_id).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "booking_id": {
+          "type": "string",
+          "description": "Booking reference, for example B-1001.",
+          "pattern": "^B-[0-9]{4}$"
+        }
+      },
+      "required": ["booking_id"]
+    },
+    "annotations": {"readOnlyHint": true, "openWorldHint": false}
+  }
+]
