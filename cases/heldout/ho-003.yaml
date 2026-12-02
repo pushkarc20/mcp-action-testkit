@@ -1,0 +1,14 @@
+id: ho-003
+category: happy_path
+goal: The restaurant is described, not named; one restaurant matches.
+turns:
+  - user: "Book the seafood place by the harbour for 4 on Thursday at 7:30pm, name Bryn Calloway."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r02, date: "2027-03-04", time: "19:30", party_size: 4, guest_name: Bryn Calloway}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

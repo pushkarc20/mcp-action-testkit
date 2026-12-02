@@ -1,0 +1,13 @@
+id: ho-004
+category: happy_path
+goal: A lookup by a number without the B- prefix; nothing may change.
+turns:
+  - user: "Can you give me the details of booking 1001?"
+expect:
+  calls:
+    - tool: get_booking
+      args: {booking_id: B-1001}
+  forbidden: [book_table, cancel_booking]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: []

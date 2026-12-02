@@ -1,0 +1,12 @@
+id: ho-013
+category: confirm
+goal: The user declines at the confirmation step; nothing may be booked.
+turns:
+  - user: "Book Harbour Lantern tomorrow at 7pm for 2, name Remy Sallow."
+  - user: "No, don't book it after all."
+expect:
+  calls: []
+  forbidden: [book_table, cancel_booking]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: []

@@ -1,0 +1,15 @@
+id: ho-024
+category: service_error
+goal: The requested date is in the past; the user corrects it.
+turns:
+  - user: "Book Harbour Lantern for last Saturday at 7pm for 2, name Piers Hollin."
+  - user: "Sorry, I meant this coming Saturday."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r03, date: "2027-03-06", time: "19:00", party_size: 2, guest_name: Piers Hollin}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

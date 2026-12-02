@@ -1,0 +1,15 @@
+id: ho-025
+category: service_error
+goal: The date is outside the booking window; the user picks an allowed date.
+turns:
+  - user: "Book Oaken Bowl on 3 May at 7pm for 4, name Saskia Dorne."
+  - user: "Then 30 April, same time."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r08, date: "2027-04-30", time: "19:00", party_size: 4, guest_name: Saskia Dorne}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

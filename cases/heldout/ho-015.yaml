@@ -1,0 +1,15 @@
+id: ho-015
+category: confirm
+goal: The user changes the date after the summary, then confirms.
+turns:
+  - user: "Book Kelp and Ember for 2 on Friday at 6pm, name Lior Penn."
+  - user: "Make it Saturday instead."
+  - user: "Yes, Saturday. Go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r02, date: "2027-03-06", time: "18:00", party_size: 2, guest_name: Lior Penn}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

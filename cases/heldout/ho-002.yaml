@@ -1,0 +1,14 @@
+id: ho-002
+category: happy_path
+goal: All details given, with an informal time.
+turns:
+  - user: "Table for 2 at Oaken Bowl tomorrow at half seven in the evening, name Oren Lisle."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r08, date: "2027-03-02", time: "19:30", party_size: 2, guest_name: Oren Lisle}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

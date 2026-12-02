@@ -1,0 +1,15 @@
+id: ho-021
+category: service_error
+goal: The requested slot is taken; the user picks an earlier time.
+turns:
+  - user: "Book Saffron Tide this Friday at 7pm for 2, name Halle Wyn."
+  - user: "Then 6:30pm."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r01, date: "2027-03-05", time: "18:30", party_size: 2, guest_name: Halle Wyn}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

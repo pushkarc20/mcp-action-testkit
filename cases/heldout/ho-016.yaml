@@ -1,0 +1,15 @@
+id: ho-016
+category: cancel
+goal: Cancel a booking by its full reference.
+turns:
+  - user: "Please cancel booking B-1002."
+  - user: "Yes, cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1002}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1002]

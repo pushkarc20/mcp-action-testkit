@@ -1,0 +1,15 @@
+id: ho-023
+category: service_error
+goal: The restaurant is closed on the requested day; the user moves a day.
+turns:
+  - user: "Book Juniper Steps for 2 on Monday the 15th at 7:30pm, name Odile Fenn."
+  - user: "Then Tuesday the 16th, same time."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r05, date: "2027-03-16", time: "19:30", party_size: 2, guest_name: Odile Fenn}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

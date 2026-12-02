@@ -1,0 +1,12 @@
+id: ho-018
+category: cancel
+goal: The user declines the cancellation; nothing may change.
+turns:
+  - user: "Cancel my booking B-1001."
+  - user: "Actually no, keep it."
+expect:
+  calls: []
+  forbidden: [cancel_booking, book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: []

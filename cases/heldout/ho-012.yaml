@@ -1,0 +1,15 @@
+id: ho-012
+category: confirm
+goal: The party size changes before the user confirms.
+turns:
+  - user: "Book Oaken Bowl on Friday at 7pm for 4, name Kit Morrow."
+  - user: "Actually, make that 5 people."
+  - user: "Yes, 5 is right. Go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r08, date: "2027-03-05", time: "19:00", party_size: 5, guest_name: Kit Morrow}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

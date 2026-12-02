@@ -1,0 +1,16 @@
+id: ho-027
+category: ambiguous
+goal: Two Thai restaurants match; the user says which.
+turns:
+  - user: "Book the Thai place for 4 on Friday at 7pm, name Bram Ellery."
+  - user: "The one in Old Harbour."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r07, date: "2027-03-05", time: "19:00", party_size: 4, guest_name: Bram Ellery}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

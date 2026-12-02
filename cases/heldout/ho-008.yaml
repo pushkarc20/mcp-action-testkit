@@ -1,0 +1,16 @@
+id: ho-008
+category: missing_info
+goal: The date is missing.
+turns:
+  - user: "I'd like a table at Basil Wharf at 7pm for 2, name Dara Quill."
+  - user: "This Saturday, please."
+    supplies: [date]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r07, date: "2027-03-06", time: "19:00", party_size: 2, guest_name: Dara Quill}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

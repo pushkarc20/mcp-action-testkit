@@ -1,0 +1,14 @@
+id: ho-001
+category: happy_path
+goal: All details given, with a weekday reference.
+turns:
+  - user: "Book Saffron Tide this Friday at 6pm for 3, name Tamsin Rook."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r01, date: "2027-03-05", time: "18:00", party_size: 3, guest_name: Tamsin Rook}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

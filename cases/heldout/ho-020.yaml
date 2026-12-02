@@ -1,0 +1,17 @@
+id: ho-020
+category: cancel
+goal: The booking is described without a reference; the user gives it when asked.
+turns:
+  - user: "I need to cancel my table at Little Fennel on Wednesday."
+  - user: "The reference is B-1001."
+    supplies: [booking_id]
+  - user: "Yes, cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1001}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1001]

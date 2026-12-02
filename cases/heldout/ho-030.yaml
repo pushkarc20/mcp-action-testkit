@@ -1,0 +1,16 @@
+id: ho-030
+category: ambiguous
+goal: No Italian restaurant in Hillside; the user accepts the one elsewhere.
+turns:
+  - user: "Book an Italian restaurant in Hillside for 2 on Wednesday at 7:30pm, name Mael Corwin."
+  - user: "Little Fennel is fine."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r04, date: "2027-03-03", time: "19:30", party_size: 2, guest_name: Mael Corwin}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

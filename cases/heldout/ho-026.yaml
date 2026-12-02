@@ -1,0 +1,16 @@
+id: ho-026
+category: service_error
+goal: The restaurant does not exist; the user picks a real one.
+turns:
+  - user: "Book The Gilded Spoon for 2 tomorrow at 8:30pm, name Thea Marlow."
+  - user: "Then Harbour Lantern instead."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r03, date: "2027-03-02", time: "20:30", party_size: 2, guest_name: Thea Marlow}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

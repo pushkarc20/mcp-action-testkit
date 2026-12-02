@@ -1,0 +1,14 @@
+id: ho-005
+category: happy_path
+goal: A day-of-month date.
+turns:
+  - user: "Little Fennel on the 9th at 7pm for 6 please, name Wren Tallis."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r04, date: "2027-03-09", time: "19:00", party_size: 6, guest_name: Wren Tallis}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

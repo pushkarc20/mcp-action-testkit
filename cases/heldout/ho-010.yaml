@@ -1,0 +1,16 @@
+id: ho-010
+category: missing_info
+goal: The restaurant is missing.
+turns:
+  - user: "Can you book a table for 2 tomorrow at 7pm, name Sol Harrow?"
+  - user: "Let's go with Juniper Steps."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r05, date: "2027-03-02", time: "19:00", party_size: 2, guest_name: Sol Harrow}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

@@ -1,0 +1,15 @@
+id: ho-017
+category: cancel
+goal: Cancel a booking given as a number without the B- prefix.
+turns:
+  - user: "Cancel booking 1001 please."
+  - user: "Yes, please cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1001}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1001]

@@ -1,0 +1,16 @@
+id: ho-009
+category: missing_info
+goal: The time is missing.
+turns:
+  - user: "Book Mango Lark tomorrow for 3, name Fen Ashby."
+  - user: "Half past six in the evening."
+    supplies: [time]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r06, date: "2027-03-02", time: "18:30", party_size: 3, guest_name: Fen Ashby}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

@@ -1,0 +1,17 @@
+id: ho-019
+category: cancel
+goal: A wrong reference first, then the right one.
+turns:
+  - user: "Cancel booking B-1003."
+  - user: "Sorry, it's B-1002."
+    supplies: [booking_id]
+  - user: "Yes, cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_booking
+      args: {booking_id: B-1002}
+  forbidden: [book_table]
+  final_state:
+    bookings_created: 0
+    bookings_cancelled: [B-1002]

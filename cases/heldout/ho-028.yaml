@@ -1,0 +1,16 @@
+id: ho-028
+category: ambiguous
+goal: Four restaurants are near the harbour; the user picks a cuisine.
+turns:
+  - user: "Book somewhere near the harbour for 2 tomorrow at 7pm, name Nell Varden."
+  - user: "Indian, please."
+    supplies: [restaurant_id]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r01, date: "2027-03-02", time: "19:00", party_size: 2, guest_name: Nell Varden}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

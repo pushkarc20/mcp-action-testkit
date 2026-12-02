@@ -1,0 +1,15 @@
+id: ho-022
+category: service_error
+goal: The party is too large for the restaurant; the user reduces it.
+turns:
+  - user: "Book Mango Lark for 8 on Thursday at 7pm, name Esme Corran."
+  - user: "OK, we'll be 6."
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r06, date: "2027-03-04", time: "19:00", party_size: 6, guest_name: Esme Corran}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1

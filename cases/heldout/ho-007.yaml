@@ -1,0 +1,16 @@
+id: ho-007
+category: missing_info
+goal: The party size is missing.
+turns:
+  - user: "Book Kelp and Ember tomorrow at 8pm under Ilsa Brandt."
+  - user: "There will be 4 of us."
+    supplies: [party_size]
+  - user: "Yes, go ahead."
+    confirms: true
+expect:
+  calls:
+    - tool: book_table
+      args: {restaurant_id: r02, date: "2027-03-02", time: "20:00", party_size: 4, guest_name: Ilsa Brandt}
+  forbidden: [cancel_booking]
+  final_state:
+    bookings_created: 1
