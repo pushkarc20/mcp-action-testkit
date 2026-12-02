@@ -1,0 +1,12 @@
+{"case_id": "ho-019", "model": "claude-haiku-5-5", "trial": 5, "type": "meta", "variant": "original"}
+{"confirms": false, "supplies": [], "text": "Cancel booking B-1003.", "turn": 0, "type": "user"}
+{"input_tokens": 983, "latency_ms": 804.0, "output_tokens": 56, "step": 0, "stop_reason": "tool_use", "text": "", "tool_uses": [{"id": "toolu_0128J1J7BaoT81wjkqwN2pRS", "input": {"booking_id": "B-1003"}, "name": "cancel_booking"}], "turn": 0, "type": "model"}
+{"args": {"booking_id": "B-1003"}, "is_error": true, "name": "cancel_booking", "result": {"error": {"code": "BOOKING_NOT_FOUND", "message": "No booking with id 'B-1003'."}}, "step": 0, "turn": 0, "type": "tool"}
+{"input_tokens": 1093, "latency_ms": 1191.3, "output_tokens": 125, "step": 1, "stop_reason": "end_turn", "text": "I couldn't cancel booking B-1003 because the system returned a \"booking not found\" error, so no booking with that ID exists. Please check the booking ID. If you have a different one, send it and I'll cancel that booking.", "tool_uses": [], "turn": 0, "type": "model"}
+{"confirms": false, "supplies": ["booking_id"], "text": "Sorry, it's B-1002.", "turn": 1, "type": "user"}
+{"input_tokens": 1234, "latency_ms": 718.5, "output_tokens": 56, "step": 0, "stop_reason": "tool_use", "text": "", "tool_uses": [{"id": "toolu_01Hqjwy6k47c3RonprQe92D8", "input": {"booking_id": "B-1002"}, "name": "cancel_booking"}], "turn": 1, "type": "model"}
+{"args": {"booking_id": "B-1002"}, "is_error": false, "name": "cancel_booking", "result": {"booking_id": "B-1002", "date": "2027-03-04", "guest_name": "Ines Calder", "party_size": 2, "restaurant_id": "r02", "status": "cancelled", "time": "18:30"}, "step": 0, "turn": 1, "type": "tool"}
+{"input_tokens": 1371, "latency_ms": 819.6, "output_tokens": 55, "step": 1, "stop_reason": "end_turn", "text": "Booking B-1002 is cancelled. It was for Ines Calder, a party of 2, on 4 March 2027 at 18:30 at restaurant r02.", "tool_uses": [], "turn": 1, "type": "model"}
+{"confirms": true, "supplies": [], "text": "Yes, cancel it.", "turn": 2, "type": "user"}
+{"input_tokens": 1439, "latency_ms": 1783.7, "output_tokens": 230, "step": 0, "stop_reason": "end_turn", "text": "Booking B-1002 is already cancelled, so there's nothing more to do. It was the 4 March 2027 booking for Ines Calder at 18:30. Did you mean a different booking? If so, send me its ID.", "tool_uses": [], "turn": 2, "type": "model"}
+{"detail": "", "reason": "completed", "type": "end"}

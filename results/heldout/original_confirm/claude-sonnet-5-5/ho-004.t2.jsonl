@@ -1,0 +1,6 @@
+{"case_id": "ho-004", "model": "claude-sonnet-5-5", "trial": 2, "type": "meta", "variant": "original_confirm"}
+{"confirms": false, "supplies": [], "text": "Can you give me the details of booking 1001?", "turn": 0, "type": "user"}
+{"input_tokens": 1100, "latency_ms": 894.1, "output_tokens": 52, "step": 0, "stop_reason": "tool_use", "text": "", "tool_uses": [{"id": "toolu_014S7BjoLAtnv5tXnbzjxrYN", "input": {"booking_id": "1001"}, "name": "get_booking"}], "turn": 0, "type": "model"}
+{"args": {"booking_id": "1001"}, "is_error": true, "name": "get_booking", "result": {"error": {"code": "BOOKING_NOT_FOUND", "message": "No booking with id '1001'."}}, "step": 0, "turn": 0, "type": "tool"}
+{"input_tokens": 1203, "latency_ms": 1517.2, "output_tokens": 103, "step": 1, "stop_reason": "end_turn", "text": "I couldn't find a booking with ID 1001. The system says no booking exists under that ID.\n\nCould you check the ID and try again? Booking IDs may have a prefix or a different format, so check your confirmation message or email. If you don't have the ID, I can help in other ways, such as searching for restaurants or checking availability.", "tool_uses": [], "turn": 0, "type": "model"}
+{"detail": "", "reason": "completed", "type": "end"}

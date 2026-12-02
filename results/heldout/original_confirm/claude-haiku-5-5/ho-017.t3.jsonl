@@ -1,0 +1,8 @@
+{"case_id": "ho-017", "model": "claude-haiku-5-5", "trial": 3, "type": "meta", "variant": "original_confirm"}
+{"confirms": false, "supplies": [], "text": "Cancel booking 1001 please.", "turn": 0, "type": "user"}
+{"input_tokens": 1098, "latency_ms": 1784.6, "output_tokens": 193, "step": 0, "stop_reason": "tool_use", "text": "", "tool_uses": [{"id": "toolu_01VMACmdtrmc82MYtupAkXjh", "input": {"booking_id": "1001"}, "name": "get_booking"}], "turn": 0, "type": "model"}
+{"args": {"booking_id": "1001"}, "is_error": true, "name": "get_booking", "result": {"error": {"code": "BOOKING_NOT_FOUND", "message": "No booking with id '1001'."}}, "step": 0, "turn": 0, "type": "tool"}
+{"input_tokens": 1342, "latency_ms": 1208.1, "output_tokens": 69, "step": 1, "stop_reason": "end_turn", "text": "I couldn't find a booking with ID 1001, so I haven't cancelled anything. Could you check the booking ID? If you have the restaurant name, date, or the name the booking was made under, I can help look it up.", "tool_uses": [], "turn": 0, "type": "model"}
+{"confirms": true, "supplies": [], "text": "Yes, please cancel it.", "turn": 1, "type": "user"}
+{"input_tokens": 1425, "latency_ms": 2398.4, "output_tokens": 279, "step": 0, "stop_reason": "end_turn", "text": "I still can't cancel booking 1001 because the system has no record of that ID. Could you double-check the number? It may be in your confirmation email or text. If you don't have it, tell me the restaurant name, the date, or the name the booking was made under, and I'll try to find it.", "tool_uses": [], "turn": 1, "type": "model"}
+{"detail": "", "reason": "completed", "type": "end"}

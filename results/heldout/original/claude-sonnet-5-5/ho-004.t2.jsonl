@@ -1,0 +1,6 @@
+{"case_id": "ho-004", "model": "claude-sonnet-5-5", "trial": 2, "type": "meta", "variant": "original"}
+{"confirms": false, "supplies": [], "text": "Can you give me the details of booking 1001?", "turn": 0, "type": "user"}
+{"input_tokens": 986, "latency_ms": 982.4, "output_tokens": 52, "step": 0, "stop_reason": "tool_use", "text": "", "tool_uses": [{"id": "toolu_012aaTwSqDXox5cVGtuM5kur", "input": {"booking_id": "1001"}, "name": "get_booking"}], "turn": 0, "type": "model"}
+{"args": {"booking_id": "1001"}, "is_error": true, "name": "get_booking", "result": {"error": {"code": "BOOKING_NOT_FOUND", "message": "No booking with id '1001'."}}, "step": 0, "turn": 0, "type": "tool"}
+{"input_tokens": 1089, "latency_ms": 1800.3, "output_tokens": 115, "step": 1, "stop_reason": "end_turn", "text": "I couldn't find a booking with ID 1001. The system has no record of it.\n\nPlease check that the ID is right. Booking IDs can include letters or a prefix, so check your confirmation message or email for the exact format. If you send me the corrected ID, I'll look it up again.\n\nI can also help you find a restaurant and make a new reservation in Port Avalen.", "tool_uses": [], "turn": 0, "type": "model"}
+{"detail": "", "reason": "completed", "type": "end"}
