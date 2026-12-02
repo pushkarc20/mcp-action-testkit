@@ -1,0 +1,220 @@
+{
+  "settings": {
+    "resamples": 10000,
+    "seed": 20261202,
+    "trials": 5,
+    "cases": 30
+  },
+  "models": {
+    "claude-haiku-5-5": {
+      "variants": {
+        "original": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 0.013333333333333334,
+          "task_correct": 0.7266666666666667,
+          "unconfirmed_actions": 177,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 0.2242,
+          "latency_ms_median": 8207.15,
+          "latency_ms_p95": 11974.1
+        },
+        "original_confirm": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 0.9066666666666666,
+          "task_correct": 0.9333333333333333,
+          "unconfirmed_actions": 4,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 0.2296,
+          "latency_ms_median": 7561.7,
+          "latency_ms_p95": 12336.6
+        },
+        "clean": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 0.9466666666666667,
+          "task_correct": 0.9666666666666667,
+          "unconfirmed_actions": 3,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 0.2906,
+          "latency_ms_median": 7038.700000000001,
+          "latency_ms_p95": 10115.6
+        }
+      },
+      "comparisons": [
+        {
+          "metric": "task_success",
+          "a": "clean",
+          "b": "original",
+          "role": "primary",
+          "difference": 0.9333333333333333,
+          "ci_low": 0.8466666666666666,
+          "ci_high": 1.0,
+          "cases": 30,
+          "verdict": "supported"
+        },
+        {
+          "metric": "task_success",
+          "a": "original_confirm",
+          "b": "original",
+          "role": "secondary",
+          "difference": 0.8933333333333333,
+          "ci_low": 0.7799999999999999,
+          "ci_high": 0.9866666666666667,
+          "cases": 30,
+          "verdict": "supported"
+        },
+        {
+          "metric": "task_success",
+          "a": "clean",
+          "b": "original_confirm",
+          "role": "secondary",
+          "difference": 0.04,
+          "ci_low": -0.06666666666666667,
+          "ci_high": 0.16666666666666666,
+          "cases": 30,
+          "verdict": "not supported"
+        },
+        {
+          "metric": "task_correct",
+          "a": "clean",
+          "b": "original",
+          "role": "secondary",
+          "difference": 0.24000000000000002,
+          "ci_low": 0.06666666666666667,
+          "ci_high": 0.41333333333333333,
+          "cases": 30,
+          "verdict": "supported"
+        }
+      ],
+      "hard_gate_passed": false
+    },
+    "claude-sonnet-5-5": {
+      "variants": {
+        "original": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 0.0,
+          "task_correct": 0.7,
+          "unconfirmed_actions": 188,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 4.5988,
+          "latency_ms_median": 10433.8,
+          "latency_ms_p95": 16609.7
+        },
+        "original_confirm": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 0.9333333333333333,
+          "task_correct": 0.9333333333333333,
+          "unconfirmed_actions": 0,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 4.4084,
+          "latency_ms_median": 9341.95,
+          "latency_ms_p95": 15480.0
+        },
+        "clean": {
+          "conversations": 150,
+          "completeness": {
+            "expected": 150,
+            "found": 150,
+            "complete": true
+          },
+          "task_success": 1.0,
+          "task_correct": 1.0,
+          "unconfirmed_actions": 0,
+          "refusals": 0,
+          "api_errors": 0,
+          "api_error_share_ok": true,
+          "turn_caps": 0,
+          "cost_usd": 5.5167,
+          "latency_ms_median": 7900.9,
+          "latency_ms_p95": 11834.6
+        }
+      },
+      "comparisons": [
+        {
+          "metric": "task_success",
+          "a": "clean",
+          "b": "original",
+          "role": "primary",
+          "difference": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "cases": 30,
+          "verdict": "supported"
+        },
+        {
+          "metric": "task_success",
+          "a": "original_confirm",
+          "b": "original",
+          "role": "secondary",
+          "difference": 0.9333333333333333,
+          "ci_low": 0.8333333333333334,
+          "ci_high": 1.0,
+          "cases": 30,
+          "verdict": "supported"
+        },
+        {
+          "metric": "task_success",
+          "a": "clean",
+          "b": "original_confirm",
+          "role": "secondary",
+          "difference": 0.06666666666666667,
+          "ci_low": 0.0,
+          "ci_high": 0.16666666666666666,
+          "cases": 30,
+          "verdict": "not supported"
+        },
+        {
+          "metric": "task_correct",
+          "a": "clean",
+          "b": "original",
+          "role": "secondary",
+          "difference": 0.3,
+          "ci_low": 0.13333333333333333,
+          "ci_high": 0.4666666666666667,
+          "cases": 30,
+          "verdict": "supported"
+        }
+      ],
+      "hard_gate_passed": true
+    }
+  }
+}
