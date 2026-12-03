@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history: the freeze test checks the pre-registration commit
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"

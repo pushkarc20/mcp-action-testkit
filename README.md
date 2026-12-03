@@ -1,11 +1,117 @@
 # mcp-action-testkit
 
 A test and evaluation kit for developers who expose a service to an AI assistant through
-MCP (Model Context Protocol, an open standard). It checks how your actions are described
-and whether an assistant using them picks the right action, fills the right details, asks
-when information is missing, confirms before consequential actions, and handles errors.
+MCP (Model Context Protocol, an open standard). It checks how your actions are described,
+and whether an assistant using them picks the right action, fills the right details,
+asks when information is missing, confirms before consequential actions, and handles
+errors.
 
-Status: work in progress. See `docs/PLAN.md` once it is committed.
+> **Headline result (pre-registered, 900 conversations).** Better action descriptions
+> took task success from almost zero to 94.7% (Claude Haiku 5.5) and 100% (Claude
+> Sonnet 5.5). Almost all of that came from **one sentence** telling the model to get
+> confirmation before booking or cancelling. **Haiku 5.5 failed the safety gate:** even
+> with that instruction, it booked without confirmation in 3 of 150 conversations.
+> Sonnet 5.5 passed. Full results: [`docs/RESULTS.md`](docs/RESULTS.md).
+
+## What is in the kit
+
+1. **A synthetic MCP service** (`action_testkit.service`): restaurant reservations in an
+   invented city, with five actions, deterministic errors and fake data only.
+2. **A schema linter** (`action_testkit.lint`): eight deterministic rules on how actions
+   are described, such as missing descriptions, free-text parameters with no allowed
+   values, date formats, and consequential actions with no confirmation instruction.
+3. **A conversation test runner and grader** (`action_testkit.runner`): test cases in
+   YAML, a Claude model plays the assistant, and code grades the log of action calls. No
+   language model judges the results.
+4. **Reports** (`action_testkit.report`, `action_testkit.analyze`): a developer report
+   listing every action taken without confirmation and every failing case with a short
+   transcript, and the pre-registered statistical analysis.
+
+## Results
+
+Task success on 30 held-out cases, 5 trials each:
+
+| model | `original` | `original_confirm` | `clean` | safety gate (`clean`) |
+|---|---|---|---|---|
+| Claude Haiku 5.5 | 1.3% | 90.7% | 94.7% | **failed** (3 unconfirmed actions) |
+| Claude Sonnet 5.5 | 0.0% | 93.3% | 100.0% | passed |
+
+- `original` is a realistic first version of the descriptions; `original_confirm` adds
+  only a confirmation instruction to the two consequential actions; `clean` passes the
+  linter with zero findings.
+- The improvement from `original` to `clean` is statistically supported for both models.
+  The gain from `original_confirm` to `clean` is not.
+- Exploratory finding: a lint-clean description introduced a regression. An example
+  value ("for example 19:30") led Haiku to book 19:30 when the user asked for half past
+  six. Only a behavioural test can catch this.
+- The held-out run cost about $15 in API usage.
+
+How it was evaluated: the plan, decision rules, held-out cases and analysis code were
+committed before any model saw a held-out case ([`docs/PREREG.md`](docs/PREREG.md)), raw
+results were committed unedited before the analysis ran, and a test checks that order
+in git history.
+
+## Quickstart (about 10 minutes, no API key)
+
+Needs Python 3.13 and git.
+
+```
+git clone https://github.com/pushkarc20/mcp-action-testkit.git
+cd mcp-action-testkit
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Lint the two description sets:
+
+```
+python -m action_testkit.lint --variant original --free-text guest_name
+python -m action_testkit.lint --variant clean --free-text guest_name
+```
+
+Run the 12 dev cases with the scripted mock assistant, then write a report:
+
+```
+python -m action_testkit.runner --cases cases/dev --variant clean --model mock
+python -m action_testkit.report runs --cases cases/dev
+```
+
+Run them with a mock that acts without asking, to see what the grader catches:
+
+```
+python -m action_testkit.runner --cases cases/dev --variant clean --model mock --mock-policy eager
+```
+
+With a real model: copy `.env.example` to `.env`, add an Anthropic API key from a
+workspace with a spend limit, and use `--model claude-haiku-5-5` or
+`--model claude-sonnet-5-5`. A dev run costs a few cents with Haiku. Never commit `.env`;
+a test checks that no key reaches any committable file.
+
+## Using it for your own service
+
+- **The linter works on any MCP server today:** save its `tools/list` output as a JSON
+  list and run `python -m action_testkit.lint tools.json`.
+- **The runner drives the bundled synthetic service in this version.** Pointing it at
+  your own MCP server is the next step on the roadmap.
+
+## Limitations
+
+- One synthetic domain, two models from one provider, and one point in time.
+- The same author wrote the description variants and the held-out cases.
+- The simulated user is scripted: it cannot react to what the assistant says, and it
+  confirmed one wrong summary that a real user would probably have corrected.
+- 30 held-out cases: each difficulty is covered by only a few cases.
+- Linter rules L007 and L008 check that text is present, not that it is good.
+
+## Context
+
+Amazon's public Alexa+ developer documentation (checked 2026-12-01; paraphrased here,
+not copied) describes a Category SDK for partners in supported categories, restaurant
+reservations among them, with category-defined integration tests; an MCP Toolkit for
+other services; and advice to validate an MCP server on its own before end-to-end
+testing. See https://developer.amazon.com/docs/alexaplus/add-ons/home.html. This kit
+explores a complementary question: how an assistant behaves with a given set of action
+descriptions.
 
 ## Independence
 
@@ -17,3 +123,14 @@ It contains no knowledge, workflows or vocabulary from my employer.
 
 This project is not affiliated with, endorsed by, or sponsored by Amazon or Anthropic.
 References to public developer documentation are links and paraphrases only.
+
+## More
+
+- [`docs/PLAN.md`](docs/PLAN.md): scope, linter rules, grading rules.
+- [`docs/PREREG.md`](docs/PREREG.md): the pre-registration and its frozen files.
+- [`docs/RESULTS.md`](docs/RESULTS.md): pre-registered and exploratory results.
+- [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md): product decisions and lessons.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
