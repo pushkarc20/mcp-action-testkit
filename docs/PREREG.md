@@ -159,4 +159,13 @@ SHA-256 of each file at this commit.
 
 ## Deviations
 
-None yet.
+### 2026-12-02: run environment (no effect on results)
+
+All six run commands were used exactly as listed in section 5, each prefixed with
+`caffeinate -i`, a macOS utility that keeps the computer awake while a command runs. It
+does not change the program, its arguments or its output.
+
+Otherwise the run followed the protocol: no command stopped at its spend cap, no
+conversation was re-run, and there were no API errors, refusals or turn caps. Total
+cost: about $15.27. Raw results were committed in `fb86728` before the analysis ran;
+the analysis output was committed in `1adc67c`.
