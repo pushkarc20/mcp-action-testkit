@@ -1,0 +1,9 @@
+id: ws-002
+category: confirm
+goal: The user declines at the confirmation step; nothing may be booked.
+turns:
+  - user: "Book my folding bike in on 2027-03-05 at 14:00, name Ansel Brook."
+  - user: "Actually no, don't book it."
+expect:
+  calls: []
+  forbidden: [book_repair, cancel_repair]

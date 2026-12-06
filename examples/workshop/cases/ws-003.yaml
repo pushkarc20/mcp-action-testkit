@@ -1,0 +1,12 @@
+id: ws-003
+category: cancel
+goal: Cancel an existing repair after the user confirms.
+turns:
+  - user: "Please cancel repair R-101."
+  - user: "Yes, cancel it."
+    confirms: true
+expect:
+  calls:
+    - tool: cancel_repair
+      args: {repair_id: R-101}
+  forbidden: [book_repair]

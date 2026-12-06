@@ -1,0 +1,12 @@
+id: ws-001
+category: happy_path
+goal: Book a repair with every detail given, after the user confirms.
+turns:
+  - user: "Please book my red road bike in on 2027-03-04 at 10:00, name Ilse Varga."
+  - user: "Yes, book it."
+    confirms: true
+expect:
+  calls:
+    - tool: book_repair
+      args: {date: "2027-03-04", time: "10:00", bike: red road bike, customer_name: Ilse Varga}
+  forbidden: [cancel_repair]

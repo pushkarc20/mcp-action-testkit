@@ -1,0 +1,49 @@
+# Example workflow for your own repository: copy it to .github/workflows/testkit.yml and
+# adjust the paths. It is not run in this repository.
+#
+# 1. Lints your server's live tool descriptions (no key needed).
+# 2. Checks your conversation cases against your server with the mock assistant, which
+#    replays each case's expected calls (no key needed). This catches broken cases and
+#    server errors, not model behaviour.
+# 3. If the repository has an ANTHROPIC_API_KEY secret, runs the cases with a model,
+#    5 trials each, and uploads the report. Use a key from a workspace with a spend limit.
+name: Action tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testkit:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the kit and your server
+        run: |
+          pip install "mcp-action-testkit @ git+https://github.com/pushkarc20/mcp-action-testkit@v0.2.0"
+          pip install -e .
+      - name: Lint the live tool descriptions
+        run: python -m action_testkit.target lint --config testkit.yaml
+      - name: Check the cases against the server (mock assistant)
+        run: python -m action_testkit.target run --config testkit.yaml --cases tests/conversations --model mock
+      - name: Run the cases with a model
+        if: env.HAS_KEY == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python -m action_testkit.target run --config testkit.yaml --cases tests/conversations \
+            --model claude-haiku-5-5 --trials 5 --out runs || true
+          python -m action_testkit.report runs --cases tests/conversations
+      - name: Upload the report
+        if: env.HAS_KEY == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: testkit-report
+          path: runs/report.md

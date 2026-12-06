@@ -31,6 +31,9 @@ errors.
    `action_testkit.host --guard`): the same service, except that every booking or
    cancellation is first put to the user through an MCP elicitation form. The model
    cannot answer it. See [Enforcing confirmation outside the model](#enforcing-confirmation-outside-the-model).
+6. **Your own server** (`action_testkit.target`): the linter and the runner for any MCP
+   server over stdio, configured by a small YAML file, with an example server and an
+   example CI workflow. See [Using it for your own service](#using-it-for-your-own-service).
 
 ## Results
 
@@ -131,10 +134,35 @@ the host are new modules that reuse them.
 
 ## Using it for your own service
 
-- **The linter works on any MCP server today:** save its `tools/list` output as a JSON
-  list and run `python -m action_testkit.lint tools.json`.
-- **The runner drives the bundled synthetic service in this version.** Pointing it at
-  your own MCP server is the next step on the roadmap.
+`action_testkit.target` lints and tests any MCP server that runs over stdio.
+[`examples/workshop/`](examples/workshop/) is a worked example: an invented bike-repair
+workshop with its own tools, a config file and four cases.
+
+1. **Describe your server** in a small YAML file
+   ([`examples/workshop/testkit.yaml`](examples/workshop/testkit.yaml)): how to start
+   it, an optional system prompt, and which tools change things. If you leave that list
+   out, every tool not annotated `readOnlyHint: true` counts as one, and the run says so.
+2. **Lint the live descriptions:**
+   `python -m action_testkit.target lint --config examples/workshop/testkit.yaml`.
+   On the workshop, the linter caught a time parameter with no stated format while the
+   example was being written; the fix is in its description.
+3. **Write cases** in the same YAML format as [`cases/dev`](cases/dev), naming your own
+   tools ([`examples/workshop/cases`](examples/workshop/cases)).
+4. **Check cases and server together with the mock** (no key):
+   `python -m action_testkit.target run --config examples/workshop/testkit.yaml --cases examples/workshop/cases`.
+   The mock replays each case's expected calls, so this finds broken cases and server
+   errors, not model behaviour. With `--mock-policy eager` the grader catches 3
+   unconfirmed actions in the 4 workshop cases.
+5. **Test behaviour with a model**, several trials per case:
+   add `--model claude-haiku-5-5 --trials 5`, then
+   `python -m action_testkit.report runs --cases examples/workshop/cases`.
+6. **Run it in CI:** [`examples/ci/testkit.yml`](examples/ci/testkit.yml) is a workflow
+   to copy into your repository. It lints and runs the mock on every pull request, and
+   runs a model only if the repository has an API key secret.
+
+The grading rules are the same as for the bundled service: `action_testkit.rules`
+applies the frozen grader's rules to any set of consequential tools, and a test checks
+that it gives the frozen grader's exact result on all 900 held-out logs.
 
 ## Limitations
 
@@ -143,6 +171,9 @@ the host are new modules that reuse them.
   findings about what a description says (a missing ID format, a misleading example) as
   early warnings to check in the Alexa+ Web Simulator; pass rates do not carry over.
 - One synthetic domain, two models from one provider, and one point in time.
+- Your own server is tested over stdio only. The confirmation guard is built into the
+  bundled service; to get the same protection, your server would need to ask for
+  confirmation itself (MCP elicitation), as `action_testkit.service.guarded` shows.
 - The same author wrote the description variants and the held-out cases.
 - The simulated user is scripted: it cannot react to what the assistant says, and it
   confirmed one wrong summary that a real user would probably have corrected.

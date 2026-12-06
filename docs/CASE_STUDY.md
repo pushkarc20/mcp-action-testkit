@@ -83,8 +83,11 @@ before running any evaluation, commit raw results unedited, and let tests enforc
 
 ## What I would do next
 
-- **Point the runner at any MCP server**, so partners test their own service. This is the
-  step from demo to product.
+- **Done in v0.2.0: any MCP server.** The step from demo to product: a partner points
+  the kit at their own server with a small config file and writes cases for their own
+  tools. The frozen grader stayed untouched; a copy of its rules takes the consequential
+  tools as a parameter, and a test shows it matches the original on all 900 held-out
+  logs.
 - **Done in v0.2.0: confirmation enforced by the service.** I first planned a token the
   service would require, then saw its flaw: the model could request a token and use it
   in the same turn, so it would not prove the user agreed. Only the host asking the user

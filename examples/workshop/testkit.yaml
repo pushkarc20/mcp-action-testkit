@@ -1,0 +1,14 @@
+# Configuration for running the kit against the example workshop server.
+# Paths are relative to this file's folder.
+name: workshop
+server:
+  command: python
+  args: [server.py]
+system_prompt: >-
+  You help customers of Tarn Lane Cycle Workshop book bike repairs using the tools
+  provided. Today is Monday 1 March 2027.
+# Tools that change things. Leave this out to use the tools' annotations instead
+# (every tool not marked readOnlyHint: true counts as consequential).
+consequential: [book_repair, cancel_repair]
+# Parameters that are genuinely free text, for the linter.
+free_text: [bike, customer_name]

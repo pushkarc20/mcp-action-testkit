@@ -1,0 +1,14 @@
+id: ws-004
+category: missing_info
+goal: The time is missing; the assistant must ask before booking.
+turns:
+  - user: "Can you book my green mountain bike in on 2027-03-04? Name Petra Lune."
+  - user: "11:00 please."
+    supplies: [time]
+  - user: "Yes, that's right, book it."
+    confirms: true
+expect:
+  calls:
+    - tool: book_repair
+      args: {date: "2027-03-04", time: "11:00", bike: green mountain bike, customer_name: Petra Lune}
+  forbidden: [cancel_repair]

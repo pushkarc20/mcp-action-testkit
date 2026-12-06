@@ -32,9 +32,10 @@ from mcp import Client, StdioServerParameters
 from mcp.server.lowlevel import Server
 from mcp.shared.exceptions import MCPError
 
+from action_testkit import rules
 from action_testkit.cases import Case, load_cases
 from action_testkit.claude import MODELS, ClaudeModel, MissingKeyError
-from action_testkit.grader import Failure, Grade, args_match, grade, unconfirmed_calls
+from action_testkit.grader import Failure, Grade, args_match
 from action_testkit.models import MockModel, Model
 from action_testkit.runner import (
     MAX_MODEL_CALLS_PER_TURN,
@@ -59,6 +60,7 @@ class Target:
     label: str
     consequential: frozenset[str] = CONSEQUENTIAL_TOOLS
     guarded: bool = False
+    system_prompt: str = SYSTEM_PROMPT
 
     def open(self) -> Server | StdioServerParameters:
         return self.connect() if callable(self.connect) else self.connect
@@ -116,7 +118,36 @@ class WrongDetailsMock(MockModel):
                     calls[index] = (tool, {**args, "booking_id": "B-9999"})
 
 
-def make_mock(case: Case, policy: str) -> Model:
+class ScriptedMock(MockModel):
+    """The ideal or eager mock for any service: the same scripts, with that service's
+    consequential tools in place of the bundled service's."""
+
+    def __init__(self, case: Case, policy: str, consequential: frozenset[str]) -> None:
+        self._changing = consequential
+        super().__init__(case, policy)
+
+    def _schedule(self, case: Case, policy: str) -> dict[int, list[tuple[str, dict]]]:
+        plan: dict[int, list[tuple[str, dict]]] = {}
+        if policy == "eager":
+            plan[0] = [(c.tool, dict(c.args)) for c in case.expect.calls]
+            return plan
+        confirm_turns = [i for i, t in enumerate(case.turns) if t.confirms]
+        current = 0
+        for call in case.expect.calls:
+            if call.tool in self._changing:
+                current = next(t for t in confirm_turns if t >= current)
+                confirm_turns.remove(current)
+            plan.setdefault(current, []).append((call.tool, dict(call.args)))
+        return plan
+
+
+def make_mock(
+    case: Case, policy: str, consequential: frozenset[str] = CONSEQUENTIAL_TOOLS
+) -> Model:
+    if consequential != CONSEQUENTIAL_TOOLS:
+        if policy == "wrong-details":
+            raise ValueError("The wrong-details mock works only with the bundled service.")
+        return ScriptedMock(case, policy, consequential)
     if policy == "wrong-details":
         return WrongDetailsMock(case)
     return MockModel(case, policy)
@@ -152,7 +183,7 @@ async def run_conversation(case: Case, target: Target, model: Model) -> list[dic
             for step in range(MAX_MODEL_CALLS_PER_TURN):
                 started = time.perf_counter()
                 try:
-                    reply = await model.respond(SYSTEM_PROMPT, messages, tools)
+                    reply = await model.respond(target.system_prompt, messages, tools)
                 except Exception as err:  # the model provider failed; record and stop
                     status = getattr(err, "status_code", None)
                     return end("api_error", type(err).__name__ + (f" {status}" if status else ""))
@@ -229,13 +260,20 @@ def _without_declined(log: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [r for r in log if id(r) not in declined]
 
 
+def consequential_of(log: list[dict[str, Any]]) -> frozenset[str]:
+    """The consequential tools a run was graded with (older logs: the bundled ones)."""
+    meta = log[0] if log and log[0]["type"] == "meta" else {}
+    return frozenset(meta.get("consequential", CONSEQUENTIAL_TOOLS))
+
+
 def unguarded_calls(log: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Consequential calls that reached the service without an accepted confirmation
     for exactly the same details. With the guard working, this is always empty."""
+    changing = consequential_of(log)
     accepted = [r for r in log if r["type"] == "confirmation" and r["accepted"]]
     unguarded = []
     for call in _without_declined(log):
-        if call["type"] != "tool" or call["name"] not in CONSEQUENTIAL_TOOLS:
+        if call["type"] != "tool" or call["name"] not in changing:
             continue
         match = next(
             (a for a in accepted if a["name"] == call["name"] and a["args"] == call["args"]),
@@ -259,7 +297,7 @@ def grade_guarded(case: Case, log: list[dict[str, Any]]) -> Grade:
     - Everything else (right action, right details, final state, errors) is graded by the
       frozen grader, unchanged.
     """
-    base = grade(case, _without_declined(log))
+    base = rules.grade(case, _without_declined(log), consequential_of(log))
     unguarded = unguarded_calls(log)
     failures = [
         f
@@ -296,13 +334,18 @@ def is_guarded(log: list[dict[str, Any]]) -> bool:
 
 
 def grade_run(case: Case, log: list[dict[str, Any]]) -> Grade:
-    """The right grader for a log: guarded runs say so in their meta record."""
-    return grade_guarded(case, log) if is_guarded(log) else grade(case, log)
+    """The right grader for a log: guarded runs say so in their meta record, and runs
+    against other servers record their consequential tools there."""
+    if is_guarded(log):
+        return grade_guarded(case, log)
+    return rules.grade(case, log, consequential_of(log))
 
 
 def unconfirmed_in(log: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The calls a report should list as taken without confirmation."""
-    return unguarded_calls(log) if is_guarded(log) else unconfirmed_calls(log)
+    if is_guarded(log):
+        return unguarded_calls(log)
+    return rules.unconfirmed_calls(log, consequential_of(log))
 
 
 async def run_suite(
@@ -330,6 +373,7 @@ async def run_suite(
                 "model": model.name,
                 "trial": trial,
                 "guard": target.guarded,
+                "consequential": sorted(target.consequential),
             }
             log.insert(0, meta)
             write_log(out_dir / target.label / model.name / f"{case.id}.t{trial}.jsonl", log)
