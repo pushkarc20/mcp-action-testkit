@@ -76,16 +76,20 @@ before running any evaluation, commit raw results unedited, and let tests enforc
 
 1. Put a confirmation instruction in every consequential action's description.
 2. Give exact identifier formats, and choose example values carefully.
-3. Enforce confirmation outside the model too, for example with a confirmation token the
-   service requires, because models judge consent differently.
+3. Enforce confirmation outside the model too, because models judge consent differently.
+   In v0.2.0 the guarded service does this with an MCP elicitation: the server asks the
+   user to confirm the exact details before it books or cancels.
 4. Lint, then test behaviour. A linter cannot see a regression caused by an example.
 
 ## What I would do next
 
 - **Point the runner at any MCP server**, so partners test their own service. This is the
   step from demo to product.
-- **A confirmation-token pattern** in the reference service, and a test that a booking
-  without a valid token is refused, whatever the model does.
+- **Done in v0.2.0: confirmation enforced by the service.** I first planned a token the
+  service would require, then saw its flaw: the model could request a token and use it
+  in the same turn, so it would not prove the user agreed. Only the host asking the user
+  directly can, which is what MCP elicitation is for. Tests show that nothing reaches the
+  service unless the user accepted those exact details, whatever the assistant does.
 - **An optional simulated user** for cases where reacting matters, kept separate from
   the scripted, reproducible suite.
 - **More cases per difficulty**, so effects like format hints can be confirmed rather

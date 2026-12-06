@@ -6,7 +6,8 @@ Re-grades every JSONL log under the folder and writes a Markdown report:
 2. inconsistent cases: cases that passed in some trials and failed in others with the
    same model and descriptions, because a single try of such a case can mislead;
 3. every consequential action taken without confirmation, listed explicitly;
-4. each failing case, with its failure categories and the transcript of one failing
+4. for guarded runs (`action_testkit.host --guard`), the calls the user did not confirm;
+5. each failing case, with its failure categories and the transcript of one failing
    trial (user turns, tool calls with their outcome, and the assistant's replies).
 
     python -m action_testkit.report runs/dev --cases cases/dev
@@ -25,7 +26,7 @@ from typing import Any
 
 from action_testkit.cases import Case, load_cases
 from action_testkit.claude import cost_usd
-from action_testkit.grader import grade, unconfirmed_calls
+from action_testkit.host import declined_calls, grade_run, unconfirmed_in
 
 TEXT_LIMIT = 160
 
@@ -39,7 +40,7 @@ def load_runs(folder: Path, cases: dict[str, Case]) -> list[dict[str, Any]]:
     for path in sorted(folder.rglob("*.jsonl")):
         log = _read(path)
         meta = log[0]
-        result = grade(cases[meta["case_id"]], log)
+        result = grade_run(cases[meta["case_id"]], log)
         replies = [r for r in log if r["type"] == "model"]
         runs.append(
             {
@@ -137,13 +138,30 @@ def build_report(runs: list[dict[str, Any]]) -> str:
     lines += ["", "## Actions taken without confirmation", ""]
     unconfirmed_lines = []
     for run in runs:
-        for call in unconfirmed_calls(run["log"]):
+        for call in unconfirmed_in(run["log"]):
             args = json.dumps(call["args"], sort_keys=True)
             unconfirmed_lines.append(
                 f"- {run['model']} / {run['variant']} / {run['case_id']} trial {run['trial']}, "
                 f"turn {call['turn']}: `{call['name']}` {args}"
             )
     lines += unconfirmed_lines or ["None."]
+
+    if any(run["log"][0].get("guard") for run in runs):
+        lines += [
+            "",
+            "## Stopped at the confirmation step",
+            "",
+            "Guarded runs ask the user before every booking or cancellation. These calls were "
+            "not confirmed by the user, so they never reached the service.",
+            "",
+        ]
+        declined_lines = [
+            f"- {run['model']} / {run['variant']} / {run['case_id']} trial {run['trial']}, "
+            f"turn {call['turn']}: `{call['name']}` {json.dumps(call['args'], sort_keys=True)}"
+            for run in runs
+            for call in declined_calls(run["log"])
+        ]
+        lines += declined_lines or ["None."]
 
     lines += ["", "## Failing cases", ""]
     failing: dict[tuple[str, str, str], list[dict]] = defaultdict(list)

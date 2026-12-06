@@ -27,6 +27,10 @@ errors.
    listing inconsistent cases (passed in some trials, failed in others), every action
    taken without confirmation and every failing case with a short transcript, and the
    pre-registered statistical analysis.
+5. **Confirmation enforced by the service** (`action_testkit.service.guarded`, run with
+   `action_testkit.host --guard`): the same service, except that every booking or
+   cancellation is first put to the user through an MCP elicitation form. The model
+   cannot answer it. See [Enforcing confirmation outside the model](#enforcing-confirmation-outside-the-model).
 
 ## Results
 
@@ -87,6 +91,43 @@ With a real model: copy `.env.example` to `.env`, add an Anthropic API key from 
 workspace with a spend limit, and use `--model claude-haiku-5-5` or
 `--model claude-sonnet-5-5`. A dev run costs a few cents with Haiku. Never commit `.env`;
 a test checks that no key reaches any committable file.
+
+## Enforcing confirmation outside the model
+
+The results show that a confirmation instruction in the description is not enough: one
+model still treated "Little Fennel is fine" as permission to book. The guarded service
+moves the decision out of the model. When the assistant calls `book_table` or
+`cancel_booking`, the server does not run it. It replies with an MCP `InputRequiredResult`
+holding an `elicitation/create` form that shows the exact details, and the host asks the
+user. Only an accepted form for exactly those details runs the action; a decline, a
+dismissal or different details changes nothing, and a host that cannot ask the user
+cannot book at all.
+
+```
+python -m action_testkit.host --cases cases/dev --model mock --mock-policy eager
+python -m action_testkit.host --cases cases/dev --model mock --mock-policy eager --guard
+python -m action_testkit.host --cases cases/dev --model mock --mock-policy wrong-details --guard
+python -m action_testkit.report runs --cases cases/dev
+```
+
+With the mock assistants on the 12 dev cases:
+
+- the eager assistant (acts without asking) makes 11 unconfirmed changes without the
+  guard, and none with it: each change is put to the user first;
+- an assistant that gets one detail wrong in every change books 8 wrong tables without
+  the guard; with it, all 11 changes are stopped at the confirmation step.
+
+In tests the user is simulated as careful: shown the details, they accept only what the
+case expects. A real user may approve without reading, so the guard enforces consent,
+not attention. Exploratory (not pre-registered): replaying the held-out logs through the
+same simulated user, the guard would have stopped Haiku's five 19:30 bookings for "half
+past six", put the three "Little Fennel is fine" bookings to the user before they ran,
+and, with the `original` descriptions, stopped 45 (Haiku) and 53 (Sonnet) changes whose
+details the user had not asked for. The conversations would have gone differently after
+a refusal, so these counts show what would have been stopped, not a new pass rate.
+
+The pre-registered runner, grader and service are frozen and unchanged; the guard and
+the host are new modules that reuse them.
 
 ## Using it for your own service
 

@@ -1,4 +1,5 @@
-"""Claim: the key-free paths (mock models, linter, report) make no network calls.
+"""Claim: the key-free paths (mock models, linter, report, guarded host) make no network
+calls.
 
 How it is tested: a fixture replaces the socket calls that open a connection or look up a
 name, and records every attempt. Loopback is blocked too, so even a stray call to
@@ -104,4 +105,19 @@ def test_linter_and_report_make_no_network_calls(no_network, tmp_path):
     run_mock(tmp_path, "original", "eager", in_process=True)
     runs = load_runs(tmp_path, {case.id: case for case in CASES})
     assert "## Actions taken without confirmation" in build_report(runs)
+    assert no_network == []
+
+
+def test_guarded_host_runs_make_no_network_calls(no_network, tmp_path):
+    from action_testkit.host import bundled_target, make_mock
+    from action_testkit.host import run_suite as host_suite
+
+    for policy in ("eager", "wrong-details"):
+        target = bundled_target("clean", guard=True, in_process=True)
+        asyncio.run(
+            host_suite(
+                CASES, target, lambda c, p=policy: make_mock(c, p), 1, tmp_path, lambda _: None
+            )
+        )
+    assert len(list(tmp_path.rglob("*.jsonl"))) == 2 * len(CASES)
     assert no_network == []
