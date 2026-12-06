@@ -3,8 +3,10 @@
 Re-grades every JSONL log under the folder and writes a Markdown report:
 
 1. a summary per model and variant;
-2. every consequential action taken without confirmation, listed explicitly;
-3. each failing case, with its failure categories and the transcript of one failing
+2. inconsistent cases: cases that passed in some trials and failed in others with the
+   same model and descriptions, because a single try of such a case can mislead;
+3. every consequential action taken without confirmation, listed explicitly;
+4. each failing case, with its failure categories and the transcript of one failing
    trial (user turns, tool calls with their outcome, and the assistant's replies).
 
     python -m action_testkit.report runs/dev --cases cases/dev
@@ -77,6 +79,18 @@ def transcript(log: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def inconsistent_cases(runs: list[dict[str, Any]]) -> list[tuple[str, str, str, int, int]]:
+    """(model, variant, case_id, passed, trials) for cases with mixed results."""
+    outcomes: dict[tuple[str, str, str], list[bool]] = defaultdict(list)
+    for run in runs:
+        outcomes[(run["model"], run["variant"], run["case_id"])].append(run["grade"].passed)
+    return [
+        (*key, sum(results), len(results))
+        for key, results in sorted(outcomes.items())
+        if 0 < sum(results) < len(results)
+    ]
+
+
 def build_report(runs: list[dict[str, Any]]) -> str:
     lines = ["# Test report", ""]
     if not runs:
@@ -99,6 +113,26 @@ def build_report(runs: list[dict[str, Any]]) -> str:
             f"| {model} | {variant} | {len(members)} | {passed} | {correct} | {unconfirmed} "
             f"| {cost:.2f} |"
         )
+
+    lines += [
+        "",
+        "## Inconsistent cases",
+        "",
+        "Cases that passed in some trials and failed in others, with the same model and "
+        "descriptions. A single try of one of these could have gone either way.",
+        "",
+    ]
+    mixed = inconsistent_cases(runs)
+    repeated = any(run["trial"] > 1 for run in runs)
+    if mixed:
+        lines += [
+            f"- {model} / {variant} / {case_id}: passed {passed} of {trials}"
+            for model, variant, case_id, passed, trials in mixed
+        ]
+    elif repeated:
+        lines.append("None: every case gave the same result in every trial.")
+    else:
+        lines.append("Not measured: run each case more than once (--trials 5) to check this.")
 
     lines += ["", "## Actions taken without confirmation", ""]
     unconfirmed_lines = []

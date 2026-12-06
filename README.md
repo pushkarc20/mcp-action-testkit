@@ -24,8 +24,9 @@ errors.
    YAML, a Claude model plays the assistant, and code grades the log of action calls. No
    language model judges the results.
 4. **Reports** (`action_testkit.report`, `action_testkit.analyze`): a developer report
-   listing every action taken without confirmation and every failing case with a short
-   transcript, and the pre-registered statistical analysis.
+   listing inconsistent cases (passed in some trials, failed in others), every action
+   taken without confirmation and every failing case with a short transcript, and the
+   pre-registered statistical analysis.
 
 ## Results
 
