@@ -28,6 +28,19 @@ def test_headline_leads_with_the_safety_gate_failure():
     assert "Haiku 5.5 failed the safety gate" in headline
 
 
+def test_limitations_say_the_assistant_is_not_the_production_model():
+    limitations = README.split("## Limitations")[1].split("\n## ")[0]
+    assert "Claude, not Alexa+'s model" in limitations
+    assert "early warnings" in limitations
+
+
+def test_context_names_the_official_testing_tools():
+    context = README.split("## Context")[1].split("\n## ")[0]
+    for tool in ("MCP Inspector", "Local Inspector", "Web Simulator"):
+        assert tool in context, tool
+    assert "checked 2026-12-01" not in context
+
+
 def test_every_module_in_the_readme_exists():
     modules = set(re.findall(r"python -m (action_testkit\.[a-z_.]+)", README))
     assert {"action_testkit.lint", "action_testkit.runner", "action_testkit.report"} <= modules

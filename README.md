@@ -96,6 +96,10 @@ a test checks that no key reaches any committable file.
 
 ## Limitations
 
+- The assistant in these tests is Claude, not Alexa+'s model. Results show how a
+  capable model behaves with a set of descriptions, not how Alexa+ will. Read
+  findings about what a description says (a missing ID format, a misleading example) as
+  early warnings to check in the Alexa+ Web Simulator; pass rates do not carry over.
 - One synthetic domain, two models from one provider, and one point in time.
 - The same author wrote the description variants and the held-out cases.
 - The simulated user is scripted: it cannot react to what the assistant says, and it
@@ -105,13 +109,20 @@ a test checks that no key reaches any committable file.
 
 ## Context
 
-Amazon's public Alexa+ developer documentation (checked 2026-12-01; paraphrased here,
+Amazon's public Alexa+ developer documentation (checked 2026-12-03; paraphrased here,
 not copied) describes a Category SDK for partners in supported categories, restaurant
-reservations among them, with category-defined integration tests; an MCP Toolkit for
-other services; and advice to validate an MCP server on its own before end-to-end
-testing. See https://developer.amazon.com/docs/alexaplus/add-ons/home.html. This kit
-explores a complementary question: how an assistant behaves with a given set of action
-descriptions.
+reservations among them, and an MCP Toolkit for other services. Testing runs in three
+stages: the standard MCP Inspector to test a server on its own; a Local Inspector that
+calls the tools directly and produces a readiness report against the certification
+checklist; and a Web Simulator for interactive, multi-turn conversations with Alexa+
+itself, one at a time. See
+https://developer.amazon.com/docs/alexaplus/add-ons/mcp-toolkit-test-add-ons.html.
+
+Those public pages do not describe running scripted conversations many times and
+measuring the results. That matters because behaviour varies from run to run: in this
+project one case passed 2 times and failed 3 times for the same model and descriptions,
+so a single manual try can mislead. This kit explores that complementary piece. It does
+not replace the official tools, and it does not test Alexa+'s own model.
 
 ## Independence
 

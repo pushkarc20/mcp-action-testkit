@@ -5,9 +5,10 @@ the evidence and what I would do next. Results are in `docs/RESULTS.md`.
 
 ## The problem
 
-When a partner connects a service to an AI assistant, they stop writing the phrases users
-will say. The model decides when to call their API and with what details, guided mainly
-by how each action is described. The partner cannot easily tell whether the assistant
+When a partner connects a service to an AI assistant through MCP, they describe each
+action with a name, a short description and a parameter schema; there is no list of
+example user phrases. The model decides when to call their API and with what details,
+guided mainly by how each action is described. The partner cannot easily tell whether the assistant
 will pick the right action, ask when information is missing, confirm before a booking,
 and recover from errors. These failures tend to surface late, in certification or in
 production, where they are expensive.

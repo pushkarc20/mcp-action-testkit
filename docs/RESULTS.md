@@ -126,6 +126,9 @@ Implications for a partner developer:
 - Some scripted turns can be read more than one way (ho-030).
 - 30 cases with 5 trials each: each difficulty dimension appears in only a few cases.
 - One synthetic domain, two models from one provider, one point in time.
+- The assistant is Claude, not any production assistant's model. Findings about what a
+  description says are early warnings to re-check on the target assistant; the pass
+  rates themselves do not carry over.
 - The exploratory section was written after seeing the results.
 
 ## 5. Reproduce
