@@ -81,5 +81,11 @@ def test_license_is_mit():
 
 def test_version_is_the_same_everywhere():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["version"] == action_testkit.__version__ == "0.1.0"
+    assert project["version"] == action_testkit.__version__ == "0.2.0"
     assert project["license"] == "MIT"
+
+
+def test_the_changelog_starts_with_this_version():
+    changelog = (ROOT / "CHANGELOG.md").read_text()
+    first = next(line for line in changelog.splitlines() if line.startswith("## "))
+    assert first.startswith(f"## {action_testkit.__version__} (")

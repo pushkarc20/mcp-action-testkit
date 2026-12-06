@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-action-testkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Test and evaluation kit for developers exposing a service to an AI assistant through MCP."
 readme = "README.md"
 requires-python = ">=3.13"
