@@ -89,3 +89,42 @@ def test_the_changelog_starts_with_this_version():
     changelog = (ROOT / "CHANGELOG.md").read_text()
     first = next(line for line in changelog.splitlines() if line.startswith("## "))
     assert first.startswith(f"## {action_testkit.__version__} (")
+
+
+def _glance_blocks():
+    section = README.split("## At a glance")[1].split("\n## What is in the kit")[0]
+    blocks = section.split("```")[1::2]
+    return [[line for line in b.strip().splitlines() if line != "..."] for b in blocks]
+
+
+def test_at_a_glance_lint_lines_are_real_output(capsys):
+    from action_testkit.lint import main as lint_main
+
+    lint_main(["--variant", "original", "--free-text", "guest_name"])
+    real = capsys.readouterr().out.splitlines()
+    command, *shown = _glance_blocks()[0]
+    assert command == "$ python -m action_testkit.lint --variant original --free-text guest_name"
+    assert shown and all(line in real for line in shown)
+    assert shown[-1] == real[-1]
+
+
+def test_at_a_glance_report_lines_are_real_output():
+    from action_testkit.cases import load_cases
+    from action_testkit.report import build_report, load_runs
+
+    cases = {c.id: c for c in load_cases(ROOT / "cases" / "heldout")}
+    real = build_report(load_runs(ROOT / "results" / "heldout", cases)).splitlines()
+    command, *shown = _glance_blocks()[1]
+    assert command == "$ python -m action_testkit.report results/heldout --cases cases/heldout"
+    assert shown and all(line in real for line in shown)
+
+
+def test_at_a_glance_guard_lines_are_real_output(tmp_path, capsys):
+    from action_testkit.host import main as host_main
+
+    lines = _glance_blocks()[2]
+    for command, shown in zip(lines[0::2], lines[1::2], strict=True):
+        args = command.removeprefix("$ python -m action_testkit.host ").split()
+        host_main([*args, "--out", str(tmp_path)])
+        real = capsys.readouterr().out.splitlines()[-1]
+        assert real.replace(str(tmp_path), "runs") == shown
